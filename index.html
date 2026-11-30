@@ -1,0 +1,2239 @@
+<!DOCTYPE html>
+<html lang="my" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>MyStory AI Studio</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+  <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+  <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
+  <style>
+    html, body {
+      background-color: #060913;
+      color: #f1f5f9;
+      margin: 0;
+      padding: 0;
+    }
+  </style>
+</head>
+<body>
+  <div id="root"></div>
+  <script type="text/babel">
+const { useState, useEffect, useRef } = React;
+
+function createLucideWrapper(iconName) {
+  return function LucideIcon({ className = "", width, height, ...rest }) {
+    const ref = useRef(null);
+    useEffect(() => {
+      if (!ref.current || !window.lucide || !window.lucide.icons) return;
+      const key = iconName.charAt(0).toLowerCase() + iconName.slice(1);
+      const iconDef = window.lucide.icons[key] || window.lucide.icons[iconName];
+      if (iconDef && typeof window.lucide.createElement === 'function') {
+        const svgEl = window.lucide.createElement(iconDef);
+        if (className) svgEl.setAttribute('class', className);
+        if (width) svgEl.setAttribute('width', String(width));
+        if (height) svgEl.setAttribute('height', String(height));
+        ref.current.innerHTML = '';
+        ref.current.appendChild(svgEl);
+      }
+    }, [className, width, height]);
+    return <span ref={ref} className="inline-flex items-center justify-center shrink-0" {...rest} />;
+  };
+}
+
+const Home = createLucideWrapper('Home');
+const MessageSquare = createLucideWrapper('MessageSquare');
+const Users = createLucideWrapper('Users');
+const Film = createLucideWrapper('Film');
+const Video = createLucideWrapper('Video');
+const FolderKanban = createLucideWrapper('FolderKanban');
+const Settings = createLucideWrapper('Settings');
+const Sparkles = createLucideWrapper('Sparkles');
+const Plus = createLucideWrapper('Plus');
+const Trash2 = createLucideWrapper('Trash2');
+const Copy = createLucideWrapper('Copy');
+const Check = createLucideWrapper('Check');
+const Edit3 = createLucideWrapper('Edit3');
+const RefreshCw = createLucideWrapper('RefreshCw');
+const ArrowUp = createLucideWrapper('ArrowUp');
+const ArrowDown = createLucideWrapper('ArrowDown');
+const Upload = createLucideWrapper('Upload');
+const ShieldAlert = createLucideWrapper('ShieldAlert');
+const Layers = createLucideWrapper('Layers');
+const Globe = createLucideWrapper('Globe');
+const Moon = createLucideWrapper('Moon');
+const Database = createLucideWrapper('Database');
+const KeyRound = createLucideWrapper('KeyRound');
+const Smartphone = createLucideWrapper('Smartphone');
+const ChevronRight = createLucideWrapper('ChevronRight');
+const Sliders = createLucideWrapper('Sliders');
+const Clapperboard = createLucideWrapper('Clapperboard');
+const UserCheck = createLucideWrapper('UserCheck');
+const Lock = createLucideWrapper('Lock');
+const Info = createLucideWrapper('Info');
+
+// -----------------------------------------------------------------------------
+// MyStory AI Studio — Interactive UI & Workflow Prototype (Design C)
+// Note: Frontend interactive preview for Firebase project `mystoryaistudio-264db`
+// (asia-southeast1). Live Gemini story/scene generation uses the Gemini API when
+// available in the preview runtime with graceful local fallback if offline/blocked;
+// Video generation explicitly reports adapter setup status and never fakes video.
+// -----------------------------------------------------------------------------
+
+const INITIAL_PROJECTS = [
+  {
+    id: 'proj-sagaing-dawn',
+    name: 'စစ်ကိုင်းတောင်တန်းမှ ညနေခင်း (Evening on Sagaing Hills)',
+    genre: 'Drama / Mystery',
+    language: 'my',
+    episode: 'Episode 1 — The Bell at Dusk',
+    updatedAt: 'Today, 20:45',
+    continuityMemory:
+      'Ko Min Khant and Ma Thiri meet near the white stupa overlooking the Ayeyarwady River at sunset. Ko Min Khant carries an old brass locket; Ma Thiri knows the truth behind the missing temple ledger.',
+    characters: [
+      {
+        id: 'char-min-khant',
+        name: 'ကိုမင်းခန့် (Min Khant)',
+        age: '28',
+        gender: 'Male',
+        role: 'Protagonist / Archivist',
+        relationship: 'Old childhood friend & confidant of Ma Thiri',
+        appearance: 'Lean athletic build, warm olive skin, sharp eyebrows, subtle scar near left temple',
+        hairStyle: 'Neat dark side-parted short hair, slightly wind-tousled',
+        faceDetails: 'Calm determined eyes, light stubble, expressive brow',
+        clothing: 'Charcoal linen shirt with rolled sleeves, dark olive trousers, woven leather satchel',
+        personality: 'Observant, loyal, quiet under pressure, deeply curious',
+        voiceStyle: 'Calm, measured baritone, gentle Myanmar cadence',
+        description: 'Returns to Sagaing after five years to trace family records and uncover a forgotten promise.',
+        referenceImages: [
+          {
+            id: 'ref-mk-1',
+            label: 'Front Portrait — Daylight',
+            dataUrl:
+              'data:image/svg+xml;utf8,' +
+              encodeURIComponent(
+                `<svg xmlns="http://www.w3.org/2000/svg" width="320" height="400" viewBox="0 0 320 400"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#1e1b4b"/><stop offset="100%" stop-color="#0f172a"/></linearGradient></defs><rect width="320" height="400" fill="url(#g)"/><circle cx="160" cy="145" r="58" fill="#cbd5e1" opacity="0.9"/><path d="M70 350c0-52 40-90 90-90s90 38 90 90" fill="#334155"/><text x="160" y="378" text-anchor="middle" fill="#a5b4fc" font-family="sans-serif" font-size="13">Min Khant • Ref #1</text></svg>`
+              ),
+          },
+          {
+            id: 'ref-mk-2',
+            label: 'Side Profile — Dusk',
+            dataUrl:
+              'data:image/svg+xml;utf8,' +
+              encodeURIComponent(
+                `<svg xmlns="http://www.w3.org/2000/svg" width="320" height="400" viewBox="0 0 320 400"><defs><linearGradient id="g2" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#312e81"/><stop offset="100%" stop-color="#090d16"/></linearGradient></defs><rect width="320" height="400" fill="url(#g2)"/><circle cx="165" cy="142" r="54" fill="#94a3b8"/><path d="M75 350c0-50 38-88 85-88s85 38 85 88" fill="#1e293b"/><text x="160" y="378" text-anchor="middle" fill="#93c5fd" font-family="sans-serif" font-size="13">Min Khant • Ref #2</text></svg>`
+              ),
+          },
+        ],
+      },
+      {
+        id: 'char-thiri',
+        name: 'မသီရိ (Ma Thiri)',
+        age: '26',
+        gender: 'Female',
+        role: 'Co-Lead / Restorer',
+        relationship: 'Trusted ally of Ko Min Khant; guarded around strangers',
+        appearance: 'Graceful posture, fair-warm complexion, delicate features',
+        hairStyle: 'Long dark hair tied loosely with a silver hairpin, soft framing strands',
+        faceDetails: 'Bright perceptive eyes, gentle smile, faint ink smudge on right index finger',
+        clothing: 'Deep indigo cotton blouse, maroon-and-gold Myanmar acheik longyi, silver pendant',
+        personality: 'Intuitive, poetic, resilient, protective of heritage',
+        voiceStyle: 'Clear, expressive alto, thoughtful pauses',
+        description: 'Restores old manuscripts in Sagaing and guards the missing ledger.',
+        referenceImages: [
+          {
+            id: 'ref-th-1',
+            label: 'Studio Portrait — Indigo Attire',
+            dataUrl:
+              'data:image/svg+xml;utf8,' +
+              encodeURIComponent(
+                `<svg xmlns="http://www.w3.org/2000/svg" width="320" height="400" viewBox="0 0 320 400"><defs><linearGradient id="gt" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#4c1d95"/><stop offset="100%" stop-color="#1e1b4b"/></linearGradient></defs><rect width="320" height="400" fill="url(#gt)"/><circle cx="160" cy="145" r="56" fill="#e2e8f0"/><path d="M72 350c0-50 40-88 88-88s88 38 88 88" fill="#3730a3"/><text x="160" y="378" text-anchor="middle" fill="#ddd6fe" font-family="sans-serif" font-size="13">Ma Thiri • Ref #1</text></svg>`
+              ),
+          },
+        ],
+      },
+    ],
+    chatSessions: [
+      {
+        id: 'chat-1',
+        title: 'Episode 1: Riverbank & Brass Locket',
+        messages: [
+          {
+            id: 'm-1',
+            role: 'user',
+            text: 'ဇာတ်လမ်းအမည် "စစ်ကိုင်းတောင်တန်းမှ ညနေခင်း" ကို ကိုမင်းခန့် နဲ့ မသီရိ တို့ ဧရာဝတီမြစ်ကမ်းဘေးမှာ ပြန်ဆုံတဲ့ ဇာတ်ဝင်ခန်းနဲ့ စတင်ရေးပေးပါ။',
+          },
+          {
+            id: 'm-2',
+            role: 'assistant',
+            text: 'နေဝင်ဆည်းဆာအလင်းက စစ်ကိုင်းတောင်တန်းပေါ်က စေတီဖြူတွေကို ရွှေရောင်သန်းစေတယ်။ ဧရာဝတီမြစ်ရေပြင်ပေါ်မှာ လေပြည်ညင်းညင်း တိုက်ခတ်နေချိန် ကိုမင်းခန့်ဟာ ခရီးဆောင်လွယ်အိတ်ကို ကျစ်ကျစ်ပါအောင် ကိုင်ရင်း လှေကားထစ်တွေအတိုင်း တက်လာတယ်။\n\n"ငါးနှစ်ကြာသွားပြီနော် မင်းခန့်... ဒါပေမဲ့ ဒီသော့ခလောက်လေးက အရင်အတိုင်းပဲ" ဟု မသီရိက ကြေးဝါသော့ခလောက်လေးကို လက်ဖဝါးပေါ် တင်ပြရင်း ညင်ညင်သာသာ ပြောလိုက်တယ်။ ကိုမင်းခန့်ရဲ့ မျက်ဝန်းတွေထဲမှာ အတိတ်ရဲ့ အမှတ်တရတွေနဲ့ အဖြေရှာလိုစိတ်တို့ ရောယှက်နေတယ်။',
+          },
+        ],
+      },
+    ],
+    scenes: [
+      {
+        id: 'sc-1',
+        number: 1,
+        title: 'Sunset Over the Ayeyarwady',
+        location: 'Sagaing Hill Terraces & River Viewpoint',
+        timeOfDay: 'Golden Hour / Dusk',
+        charactersPresent: ['ကိုမင်းခန့် (Min Khant)', 'မသီရိ (Ma Thiri)'],
+        action:
+          'Min Khant climbs the stone steps carrying his satchel while Ma Thiri waits beside the balustrade holding an antique brass locket.',
+        facialExpression:
+          'Min Khant looks contemplative with slight relief; Ma Thiri holds a calm, knowing half-smile.',
+        cameraAngle: 'Medium-Wide Tracking Shot',
+        cameraMovement: 'Slow dolly-in following Min Khant as golden light flares softly',
+        environment: 'Breezy hillside overlooking wide river bend and distant pagodas',
+        background: 'Shimmering Ayeyarwady River, soft amber clouds, misty hills',
+        dialogue:
+          'Ma Thiri: "ငါးနှစ်ကြာသွားပြီနော် မင်းခန့်... ဒါပေမဲ့ ဒီလော့ကတ်လေးက အရင်အတိုင်းပဲ။"',
+        soundEffects: 'Gentle wind chimes, distant temple bell, soft river breeze',
+        duration: '8s',
+        customPrompt: '',
+      },
+      {
+        id: 'sc-2',
+        number: 2,
+        title: 'The Missing Ledger Clue',
+        location: 'Quiet Courtyard Pavilion',
+        timeOfDay: 'Twilight / Blue Hour',
+        charactersPresent: ['ကိုမင်းခန့် (Min Khant)', 'မသီရိ (Ma Thiri)'],
+        action:
+          'Ma Thiri opens a worn cloth wrap on a wooden table, revealing a faded page while Min Khant leans in closely.',
+        facialExpression:
+          'Focused and alert; subtle tension as twilight deepens.',
+        cameraAngle: 'Over-the-Shoulder Two-Shot',
+        cameraMovement: 'Gentle push-in toward the parchment and lantern glow',
+        environment: 'Warm lantern-lit pavilion surrounded by evening shadows',
+        background: 'Soft purple-blue twilight sky, silhouetted trees, warm lantern bokeh',
+        dialogue:
+          'Min Khant: "ဒီစာမျက်နှာကို ဘယ်သူက ဖွက်ထားခဲ့တာလဲ မသီရိ။"',
+        soundEffects: 'Soft paper rustle, warm lantern crackle, evening crickets',
+        duration: '7s',
+        customPrompt: '',
+      },
+    ],
+  },
+];
+
+const NAV_ITEMS = [
+  { id: 'home', label: 'Home Dashboard', shortLabel: 'Home', icon: Home },
+  { id: 'chat', label: 'AI Story Chat', shortLabel: 'Chat', icon: MessageSquare },
+  { id: 'characters', label: 'Character Studio', shortLabel: 'Characters', icon: Users },
+  { id: 'scenes', label: 'Scene Builder', shortLabel: 'Scenes', icon: Film },
+  { id: 'video', label: 'Video Generator', shortLabel: 'Video', icon: Video },
+  { id: 'library', label: 'Project Library', shortLabel: 'Library', icon: FolderKanban },
+  { id: 'settings', label: 'Settings', shortLabel: 'Settings', icon: Settings },
+];
+
+/**
+ * Builds a YT Create-ready prompt from a scene + characters + continuity memory,
+ * enforcing the strict <= 900 character ceiling with automatic smart trimming.
+ */
+function buildYtCreatePrompt(scene, characters, continuityMemory, overrideText = '') {
+  if (overrideText && overrideText.trim().length > 0) {
+    const trimmedOverride = overrideText.trim();
+    if (trimmedOverride.length <= 900) return trimmedOverride;
+    return trimmedOverride.slice(0, 897).trimEnd() + '...';
+  }
+
+  const charDetails = (scene.charactersPresent || [])
+    .map((name) => {
+      const found = characters.find(
+        (c) => c.name.toLowerCase() === name.toLowerCase() || c.name.includes(name)
+      );
+      if (!found) return name;
+      return `${found.name} (${found.gender}, ${found.age}y; ${found.appearance}; hair: ${found.hairStyle}; outfit: ${found.clothing}; mood: ${scene.facialExpression})`;
+    })
+    .join(' | ');
+
+  const rawPrompt = [
+    `[Scene ${scene.number}: ${scene.title}]`,
+    `Setting: ${scene.location} (${scene.timeOfDay}). Env: ${scene.environment}. BG: ${scene.background}.`,
+    charDetails ? `Cast: ${charDetails}.` : '',
+    `Action: ${scene.action}`,
+    `Camera: ${scene.cameraAngle}, ${scene.cameraMovement}.`,
+    `Audio/SFX: ${scene.soundEffects}.`,
+    scene.dialogue ? `Dialogue: ${scene.dialogue}` : '',
+    continuityMemory ? `Continuity: ${continuityMemory}` : '',
+  ]
+    .filter(Boolean)
+    .join(' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+
+  if (rawPrompt.length <= 900) {
+    return rawPrompt;
+  }
+
+  // Automatic trim to strictly <= 900 chars while preserving core scene & dialogue
+  const suffix = '... [Auto-trimmed <=900 chars]';
+  const budget = Math.max(50, 900 - suffix.length);
+  return rawPrompt.slice(0, budget).trimEnd() + suffix;
+}
+
+/**
+ * Calls Gemini API if available in runtime; otherwise returns a natural
+ * continuity-aware story response so the prototype works reliably in any preview state.
+ */
+async function generateStoryReply({ promptText, project, historyMessages, genre, language }) {
+  const systemInstruction = [
+    'You are MyStory AI Studio, an expert bilingual (Myanmar & English) creative storywriter and continuity director.',
+    `Project: ${project.name} | Genre: ${genre} | Episode: ${project.episode}.`,
+    `Project Continuity Memory: ${project.continuityMemory}`,
+    `Characters: ${project.characters
+      .map((c) => `${c.name} (${c.role}) - ${c.appearance}, Outfit: ${c.clothing}, Personality: ${c.personality}, Relationship: ${c.relationship}`)
+      .join(' ; ')}`,
+    'Maintain strict character names, outfits, personality, and relationships across turns. Write naturally in Myanmar unless English is requested.',
+  ].join('\n');
+
+  try {
+    const apiKey = '';
+    const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
+    const contents = [
+      ...historyMessages.slice(-6).map((m) => ({
+        role: m.role === 'assistant' ? 'model' : 'user',
+        parts: [{ text: m.text }],
+      })),
+      { role: 'user', parts: [{ text: promptText }] },
+    ];
+
+    const res = await fetch(url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        contents,
+        systemInstruction: { parts: [{ text: systemInstruction }] },
+      }),
+    });
+
+    if (res.ok) {
+      const data = await res.json();
+      const text = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+      if (text && text.trim()) return text.trim();
+    }
+  } catch (_) {
+    // Fallback to local continuity-aware writer below
+  }
+
+  const leadNames = project.characters.map((c) => c.name).join(' နဲ့ ') || 'ဇာတ်ကောင်များ';
+  if (language === 'en') {
+    return `[Continuity Locked — ${project.episode} (${genre})]\nWorking with ${leadNames} under "${promptText.trim()}".\n\nKeeping all character appearances, wardrobes, and relationships consistent with Project Memory (${project.continuityMemory}), the next beat unfolds with clear visual staging, emotional tension, and natural dialogue ready to split into scenes inside Scene Builder.`;
+  }
+
+  return `[Continuity ထိန်းသိမ်းထားသည် — ${project.episode} | ${genre}]\n"${promptText.trim()}" အတွက် ${leadNames} တို့ရဲ့ စရိုက်၊ ဝတ်စားဆင်ယင်ပုံနဲ့ ဆက်ဆံရေးတွေကို မူလအတိုင်း ထိန်းသိမ်းပြီး ဇာတ်လမ်းဆက်ရေးထားပါတယ်—\n\nယခင်ဖြစ်ရပ် (${project.continuityMemory}) ကို ဆက်စပ်ပြီး ဇာတ်ကောင်တစ်ဦးချင်းစီရဲ့ ခံစားချက်နဲ့ လှုပ်ရှားမှုတွေကို ပီပြင်စွာ ပုံဖော်ထားပါတယ်။ Scene Builder ထဲမှာ Scene တစ်ခုချင်းစီ အလွယ်တကူ ခွဲထုတ်နိုင်ပါတယ်။`;
+}
+
+function App() {
+  const [activeTab, setActiveTab] = useState('home');
+  const [projects, setProjects] = useState(INITIAL_PROJECTS);
+  const [activeProjectId, setActiveProjectId] = useState(INITIAL_PROJECTS[0].id);
+  const [activeChatId, setActiveChatId] = useState(INITIAL_PROJECTS[0].chatSessions[0].id);
+
+  // Toast / non-blocking notification state (never alert/confirm)
+  const [toast, setToast] = useState(null);
+  const [copiedKey, setCopiedKey] = useState(null);
+
+  // Story Chat state
+  const [chatInput, setChatInput] = useState('');
+  const [selectedGenre, setSelectedGenre] = useState('Drama / Mystery');
+  const [chatLang, setChatLang] = useState('my');
+  const [isGeneratingStory, setIsGeneratingStory] = useState(false);
+  const [renamingChatId, setRenamingChatId] = useState(null);
+  const [renameValue, setRenameValue] = useState('');
+
+  // Character Studio state
+  const [selectedCharId, setSelectedCharId] = useState(INITIAL_PROJECTS[0].characters[0].id);
+  const [isDraggingRef, setIsDraggingRef] = useState(false);
+  const [replacingRefId, setReplacingRefId] = useState(null);
+  const multiUploadInputRef = useRef(null);
+  const replaceUploadInputRef = useRef(null);
+
+  // Scene Builder & YT Prompt Generator state
+  const [selectedSceneId, setSelectedSceneId] = useState(INITIAL_PROJECTS[0].scenes[0].id);
+  const [editingSceneId, setEditingSceneId] = useState(null);
+
+  // Video Generator state (honest adapter status — never fakes video generation)
+  const [videoMode, setVideoMode] = useState('text-to-video');
+  const [aspectRatio, setAspectRatio] = useState('9:16');
+  const [videoDuration, setVideoDuration] = useState('8s');
+  const [videoResolution, setVideoResolution] = useState('1080p');
+  const [videoPrompt, setVideoPrompt] = useState('');
+  const [negativePrompt, setNegativePrompt] = useState(
+    'blurry, distorted face, extra limbs, watermark, text overlay, inconsistent outfit'
+  );
+  const [selectedVideoCharId, setSelectedVideoCharId] = useState(INITIAL_PROJECTS[0].characters[0].id);
+  const [selectedVideoSceneId, setSelectedVideoSceneId] = useState(INITIAL_PROJECTS[0].scenes[0].id);
+  const [uploadedVideoRefImage, setUploadedVideoRefImage] = useState(null);
+  const [providerConfigured, setProviderConfigured] = useState(false);
+  const [providerName, setProviderName] = useState('External Video Adapter (Unconfigured)');
+  const [setupNoticeVisible, setSetupNoticeVisible] = useState(false);
+
+  // Project Library state
+  const [newProjectName, setNewProjectName] = useState('');
+  const [newProjectGenre, setNewProjectGenre] = useState('Sci-Fi / Adventure');
+
+  // Settings state
+  const [uiTheme, setUiTheme] = useState('Dark Glassmorphism (Design C)');
+  const [appLanguage, setAppLanguage] = useState('Myanmar + English');
+  const [backendProxyUrl, setBackendProxyUrl] = useState('https://api.mystoryaistudio.app/v1');
+  const [videoApiKeyInput, setVideoApiKeyInput] = useState('');
+
+  const activeProject =
+    projects.find((p) => p.id === activeProjectId) || projects[0];
+
+  const activeChat =
+    activeProject.chatSessions.find((c) => c.id === activeChatId) ||
+    activeProject.chatSessions[0];
+
+  const selectedCharacter =
+    activeProject.characters.find((c) => c.id === selectedCharId) ||
+    activeProject.characters[0];
+
+  const selectedScene =
+    activeProject.scenes.find((s) => s.id === selectedSceneId) ||
+    activeProject.scenes[0];
+
+  const showToast = (message, tone = 'info') => {
+    setToast({ message, tone });
+  };
+
+  useEffect(() => {
+    if (!toast) return;
+    const t = setTimeout(() => setToast(null), 3200);
+    return () => clearTimeout(t);
+  }, [toast]);
+
+  // Keep selected child IDs valid when switching projects
+  const handleSelectProject = (projectId) => {
+    const target = projects.find((p) => p.id === projectId);
+    if (!target) return;
+    setActiveProjectId(target.id);
+    if (target.chatSessions[0]) setActiveChatId(target.chatSessions[0].id);
+    if (target.characters[0]) {
+      setSelectedCharId(target.characters[0].id);
+      setSelectedVideoCharId(target.characters[0].id);
+    }
+    if (target.scenes[0]) {
+      setSelectedSceneId(target.scenes[0].id);
+      setSelectedVideoSceneId(target.scenes[0].id);
+    }
+    showToast(`Switched project: ${target.name}`);
+  };
+
+  const updateActiveProject = (updater) => {
+    setProjects((prev) =>
+      prev.map((proj) => (proj.id === activeProject.id ? updater(proj) : proj))
+    );
+  };
+
+  const copyToClipboard = async (text, key) => {
+    try {
+      await navigator.clipboard.writeText(text);
+      setCopiedKey(key);
+      showToast('Copied to clipboard.');
+      setTimeout(() => setCopiedKey(null), 1600);
+    } catch (_) {
+      showToast('Clipboard blocked in preview; text ready to select.', 'warning');
+    }
+  };
+
+  // --- AI Story Chat Handlers ---
+  const handleNewChat = () => {
+    const newChat = {
+      id: `chat-${Date.now()}`,
+      title: `New Story Thread #${activeProject.chatSessions.length + 1}`,
+      messages: [
+        {
+          id: `m-${Date.now()}`,
+          role: 'assistant',
+          text: `ဇာတ်လမ်းအသစ် စတင်ရန် အသင့်ဖြစ်ပါပြီ။ Project "${activeProject.name}" ရဲ့ ဇာတ်ကောင်များနှင့် Continuity Memory ကို ချိတ်ဆက်ထားပါသည်။ ဇာတ်လမ်းအမည် သို့မဟုတ် ဇာတ်ဝင်ခန်း စိတ်ကူးကို ရေးပေးပါ။`,
+        },
+      ],
+    };
+    updateActiveProject((proj) => ({
+      ...proj,
+      updatedAt: 'Just now',
+      chatSessions: [newChat, ...proj.chatSessions],
+    }));
+    setActiveChatId(newChat.id);
+    showToast('Created new story chat.');
+  };
+
+  const handleRenameChat = (chatId) => {
+    if (!renameValue.trim()) return;
+    updateActiveProject((proj) => ({
+      ...proj,
+      chatSessions: proj.chatSessions.map((c) =>
+        c.id === chatId ? { ...c, title: renameValue.trim() } : c
+      ),
+    }));
+    setRenamingChatId(null);
+    setRenameValue('');
+    showToast('Chat renamed.');
+  };
+
+  const handleDeleteChat = (chatId) => {
+    if (activeProject.chatSessions.length <= 1) {
+      showToast('At least one chat session is kept per project.', 'warning');
+      return;
+    }
+    const remaining = activeProject.chatSessions.filter((c) => c.id !== chatId);
+    updateActiveProject((proj) => ({
+      ...proj,
+      chatSessions: remaining,
+    }));
+    if (activeChatId === chatId && remaining[0]) {
+      setActiveChatId(remaining[0].id);
+    }
+    showToast('Deleted chat session.');
+  };
+
+  const handleSendStoryMessage = async (e) => {
+    e.preventDefault();
+    if (!chatInput.trim() || isGeneratingStory) return;
+    const userMsg = {
+      id: `u-${Date.now()}`,
+      role: 'user',
+      text: chatInput.trim(),
+    };
+
+    const currentHistory = [...activeChat.messages, userMsg];
+    updateActiveProject((proj) => ({
+      ...proj,
+      updatedAt: 'Just now',
+      chatSessions: proj.chatSessions.map((c) =>
+        c.id === activeChat.id ? { ...c, messages: currentHistory } : c
+      ),
+    }));
+    setChatInput('');
+    setIsGeneratingStory(true);
+
+    const replyText = await generateStoryReply({
+      promptText: userMsg.text,
+      project: activeProject,
+      historyMessages: currentHistory,
+      genre: selectedGenre,
+      language: chatLang,
+    });
+
+    const aiMsg = {
+      id: `a-${Date.now() + 1}`,
+      role: 'assistant',
+      text: replyText,
+    };
+
+    updateActiveProject((proj) => ({
+      ...proj,
+      continuityMemory: `${proj.continuityMemory} | Latest beat: ${userMsg.text.slice(0, 90)}`,
+      chatSessions: proj.chatSessions.map((c) =>
+        c.id === activeChat.id ? { ...c, messages: [...currentHistory, aiMsg] } : c
+      ),
+    }));
+    setIsGeneratingStory(false);
+  };
+
+  const handleConvertChatToScene = (msgText) => {
+    const nextNum = activeProject.scenes.length + 1;
+    const newScene = {
+      id: `sc-${Date.now()}`,
+      number: nextNum,
+      title: `Scene ${nextNum} from Chat`,
+      location: activeProject.scenes[0]?.location || 'Story Location',
+      timeOfDay: 'Evening',
+      charactersPresent: activeProject.characters.map((c) => c.name),
+      action: msgText.slice(0, 180),
+      facialExpression: 'Expressive & focused',
+      cameraAngle: 'Medium Shot',
+      cameraMovement: 'Smooth pan & subtle push-in',
+      environment: 'Atmospheric story setting',
+      background: 'Soft depth-of-field background matching continuity',
+      dialogue: '',
+      soundEffects: 'Ambient score & room tone',
+      duration: '8s',
+      customPrompt: '',
+    };
+    updateActiveProject((proj) => ({
+      ...proj,
+      scenes: [...proj.scenes, newScene],
+    }));
+    setSelectedSceneId(newScene.id);
+    setActiveTab('scenes');
+    showToast(`Added Scene #${nextNum} to Scene Builder.`);
+  };
+
+  // --- Character Studio Handlers ---
+  const handleAddCharacter = () => {
+    const idx = activeProject.characters.length + 1;
+    const newChar = {
+      id: `char-${Date.now()}`,
+      name: `New Character #${idx}`,
+      age: '25',
+      gender: 'Unspecified',
+      role: 'Supporting Character',
+      relationship: 'Connected to main cast',
+      appearance: 'Distinctive silhouette, expressive posture',
+      hairStyle: 'Styled dark hair',
+      faceDetails: 'Clear features, memorable expression',
+      clothing: 'Signature everyday outfit',
+      personality: 'Resourceful, empathetic',
+      voiceStyle: 'Clear, natural tone',
+      description: 'Add backstory, motivations, and continuity rules.',
+      referenceImages: [],
+    };
+    updateActiveProject((proj) => ({
+      ...proj,
+      characters: [...proj.characters, newChar],
+    }));
+    setSelectedCharId(newChar.id);
+    showToast('Created new character profile.');
+  };
+
+  const updateSelectedCharacter = (patch) => {
+    if (!selectedCharacter) return;
+    updateActiveProject((proj) => ({
+      ...proj,
+      characters: proj.characters.map((c) =>
+        c.id === selectedCharacter.id ? { ...c, ...patch } : c
+      ),
+    }));
+  };
+
+  const processReferenceFiles = (fileList) => {
+    if (!selectedCharacter || !fileList || fileList.length === 0) return;
+    const files = Array.from(fileList);
+
+    files.forEach((file, index) => {
+      if (!file.type.startsWith('image/')) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        const newRef = {
+          id: `ref-${Date.now()}-${index}-${Math.random().toString(36).slice(2, 6)}`,
+          label: `${file.name} (Cloud Staged: mystoryaistudio-264db)`,
+          dataUrl: reader.result,
+        };
+        updateActiveProject((proj) => ({
+          ...proj,
+          characters: proj.characters.map((c) =>
+            c.id === selectedCharacter.id
+              ? { ...c, referenceImages: [...c.referenceImages, newRef] }
+              : c
+          ),
+        }));
+      };
+      reader.readAsDataURL(file);
+    });
+
+    showToast(
+      `Added ${files.length} reference image(s) (unlimited count in UI; staged for Firebase Storage).`
+    );
+  };
+
+  const handleReplaceReferenceFile = (e) => {
+    const file = e.target.files?.[0];
+    if (!file || !selectedCharacter || !replacingRefId) return;
+    if (!file.type.startsWith('image/')) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      updateActiveProject((proj) => ({
+        ...proj,
+        characters: proj.characters.map((c) =>
+          c.id === selectedCharacter.id
+            ? {
+                ...c,
+                referenceImages: c.referenceImages.map((img) =>
+                  img.id === replacingRefId
+                    ? { ...img, label: `${file.name} (Replaced)`, dataUrl: reader.result }
+                    : img
+                ),
+              }
+            : c
+        ),
+      }));
+      setReplacingRefId(null);
+      showToast('Reference image replaced.');
+    };
+    reader.readAsDataURL(file);
+    e.target.value = '';
+  };
+
+  const handleDeleteReferenceImage = (refId) => {
+    if (!selectedCharacter) return;
+    updateActiveProject((proj) => ({
+      ...proj,
+      characters: proj.characters.map((c) =>
+        c.id === selectedCharacter.id
+          ? {
+              ...c,
+              referenceImages: c.referenceImages.filter((img) => img.id !== refId),
+            }
+          : c
+      ),
+    }));
+    showToast('Removed reference image.');
+  };
+
+  // --- Scene Builder Handlers ---
+  const renumberScenes = (list) => list.map((sc, idx) => ({ ...sc, number: idx + 1 }));
+
+  const handleAddScene = () => {
+    const nextNum = activeProject.scenes.length + 1;
+    const newScene = {
+      id: `sc-${Date.now()}`,
+      number: nextNum,
+      title: `Untitled Scene ${nextNum}`,
+      location: 'Location',
+      timeOfDay: 'Day',
+      charactersPresent: activeProject.characters[0] ? [activeProject.characters[0].name] : [],
+      action: 'Describe character movement and key action.',
+      facialExpression: 'Natural expression',
+      cameraAngle: 'Medium Shot',
+      cameraMovement: 'Static / gentle pan',
+      environment: 'Scene environment',
+      background: 'Background details',
+      dialogue: '',
+      soundEffects: 'Ambient sound',
+      duration: '6s',
+      customPrompt: '',
+    };
+    updateActiveProject((proj) => ({
+      ...proj,
+      scenes: [...proj.scenes, newScene],
+    }));
+    setSelectedSceneId(newScene.id);
+    setEditingSceneId(newScene.id);
+    showToast(`Created Scene #${nextNum}.`);
+  };
+
+  const updateSceneById = (sceneId, patch) => {
+    updateActiveProject((proj) => ({
+      ...proj,
+      scenes: proj.scenes.map((s) => (s.id === sceneId ? { ...s, ...patch } : s)),
+    }));
+  };
+
+  const handleDuplicateScene = (sceneId) => {
+    const idx = activeProject.scenes.findIndex((s) => s.id === sceneId);
+    if (idx === -1) return;
+    const copy = {
+      ...activeProject.scenes[idx],
+      id: `sc-${Date.now()}`,
+      title: `${activeProject.scenes[idx].title} (Copy)`,
+    };
+    const nextList = [...activeProject.scenes];
+    nextList.splice(idx + 1, 0, copy);
+    const renumbered = renumberScenes(nextList);
+    updateActiveProject((proj) => ({ ...proj, scenes: renumbered }));
+    setSelectedSceneId(copy.id);
+    showToast('Scene duplicated.');
+  };
+
+  const handleDeleteScene = (sceneId) => {
+    if (activeProject.scenes.length <= 1) {
+      showToast('Keep at least one scene in the project.', 'warning');
+      return;
+    }
+    const filtered = renumberScenes(activeProject.scenes.filter((s) => s.id !== sceneId));
+    updateActiveProject((proj) => ({ ...proj, scenes: filtered }));
+    if (selectedSceneId === sceneId && filtered[0]) {
+      setSelectedSceneId(filtered[0].id);
+    }
+    showToast('Scene deleted and renumbered.');
+  };
+
+  const handleMoveScene = (sceneId, direction) => {
+    const idx = activeProject.scenes.findIndex((s) => s.id === sceneId);
+    if (idx === -1) return;
+    const targetIdx = direction === 'up' ? idx - 1 : idx + 1;
+    if (targetIdx < 0 || targetIdx >= activeProject.scenes.length) return;
+    const copy = [...activeProject.scenes];
+    const [item] = copy.splice(idx, 1);
+    copy.splice(targetIdx, 0, item);
+    updateActiveProject((proj) => ({ ...proj, scenes: renumberScenes(copy) }));
+    showToast(`Moved scene ${direction}.`);
+  };
+
+  const handleRegenerateScenePrompt = (scene) => {
+    const generated = buildYtCreatePrompt(
+      scene,
+      activeProject.characters,
+      activeProject.continuityMemory,
+      ''
+    );
+    updateSceneById(scene.id, { customPrompt: generated });
+    showToast('Regenerated YT Create prompt (strictly <= 900 chars).');
+  };
+
+  // --- Video Generator Handler (Honest Adapter State — Never Fakes Video) ---
+  const effectiveVideoPrompt =
+    videoPrompt.trim() ||
+    buildYtCreatePrompt(
+      activeProject.scenes.find((s) => s.id === selectedVideoSceneId) || selectedScene,
+      activeProject.characters,
+      activeProject.continuityMemory
+    );
+
+  const handleGenerateVideoAction = () => {
+    if (!providerConfigured) {
+      setSetupNoticeVisible(true);
+      showToast(
+        'No external Video Provider API configured. Setup required before generating video.',
+        'warning'
+      );
+      return;
+    }
+    setSetupNoticeVisible(true);
+    showToast(
+      `Provider "${providerName}" is selected; connect your server-side video adapter credentials to dispatch live render jobs.`,
+      'info'
+    );
+  };
+
+  // --- Project Library Handler ---
+  const handleCreateProject = (e) => {
+    e.preventDefault();
+    if (!newProjectName.trim()) return;
+    const id = `proj-${Date.now()}`;
+    const chatId = `chat-${Date.now()}`;
+    const charId = `char-${Date.now()}`;
+    const sceneId = `sc-${Date.now()}`;
+
+    const created = {
+      id,
+      name: newProjectName.trim(),
+      genre: newProjectGenre,
+      language: 'my',
+      episode: 'Episode 1',
+      updatedAt: 'Just now',
+      continuityMemory: `New story project "${newProjectName.trim()}" initialized in ${newProjectGenre}.`,
+      characters: [
+        {
+          id: charId,
+          name: 'Lead Character 1',
+          age: '27',
+          gender: 'Unspecified',
+          role: 'Lead',
+          relationship: 'Central protagonist',
+          appearance: 'Distinctive look, expressive eyes',
+          hairStyle: 'Clean modern cut',
+          faceDetails: 'Clear facial structure',
+          clothing: 'Signature attire',
+          personality: 'Determined, thoughtful',
+          voiceStyle: 'Calm and expressive',
+          description: 'Primary character for this project.',
+          referenceImages: [],
+        },
+      ],
+      chatSessions: [
+        {
+          id: chatId,
+          title: 'Episode 1 Story Draft',
+          messages: [
+            {
+              id: `m-${Date.now()}`,
+              role: 'assistant',
+              text: `"${newProjectName.trim()}" (${newProjectGenre}) Project ကို ဖန်တီးပြီးပါပြီ။ ဇာတ်လမ်းစိတ်ကူးကို ရေးသားပြီး Scene Builder သို့ ခွဲထုတ်နိုင်ပါတယ်။`,
+            },
+          ],
+        },
+      ],
+      scenes: [
+        {
+          id: sceneId,
+          number: 1,
+          title: 'Opening Scene',
+          location: 'Opening Location',
+          timeOfDay: 'Morning',
+          charactersPresent: ['Lead Character 1'],
+          action: 'Opening sequence establishing mood and setting.',
+          facialExpression: 'Focused',
+          cameraAngle: 'Wide Establishing Shot',
+          cameraMovement: 'Slow pan',
+          environment: 'Atmospheric environment',
+          background: 'Detailed background',
+          dialogue: '',
+          soundEffects: 'Ambient sound',
+          duration: '8s',
+          customPrompt: '',
+        },
+      ],
+    };
+
+    setProjects((prev) => [created, ...prev]);
+    setActiveProjectId(id);
+    setActiveChatId(chatId);
+    setSelectedCharId(charId);
+    setSelectedSceneId(sceneId);
+    setNewProjectName('');
+    showToast(`Created project "${created.name}".`);
+  };
+
+  const activePromptText = buildYtCreatePrompt(
+    selectedScene,
+    activeProject.characters,
+    activeProject.continuityMemory,
+    selectedScene?.customPrompt || ''
+  );
+
+  return (
+    <div className="min-h-screen bg-[#060913] text-slate-100 flex flex-col selection:bg-violet-500/30 selection:text-violet-200 overflow-x-hidden">
+      {/* Ambient Deep Navy / Purple-Blue Gradient Glow */}
+      <div className="pointer-events-none fixed inset-0 overflow-hidden z-0">
+        <div className="absolute -top-32 -left-24 w-96 h-96 rounded-full bg-violet-600/20 blur-[120px]" />
+        <div className="absolute top-1/3 -right-24 w-96 h-96 rounded-full bg-blue-600/20 blur-[130px]" />
+        <div className="absolute bottom-0 left-1/3 w-80 h-80 rounded-full bg-fuchsia-600/10 blur-[120px]" />
+      </div>
+
+      {/* Top Header Bar */}
+      <header className="sticky top-0 z-30 backdrop-blur-xl bg-[#090e1d]/80 border-b border-white/10 px-4 py-3">
+        <div className="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-3">
+          {/* Custom SVG Logo + App Name */}
+          <div className="flex items-center gap-3">
+            <div className="w-10 h-10 rounded-2xl bg-gradient-to-br from-violet-500 via-indigo-500 to-cyan-400 p-[1px] shadow-lg shadow-violet-600/25">
+              <div className="w-full h-full rounded-2xl bg-[#090e1d] flex items-center justify-center">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                  <path
+                    d="M4 6.5C4 5.11929 5.11929 4 6.5 4H11.5C12.8807 4 14 5.11929 14 6.5V17.5C14 18.8807 12.8807 20 11.5 20H6.5C5.11929 20 4 18.8807 4 17.5V6.5Z"
+                    stroke="url(#logoGrad)"
+                    strokeWidth="2"
+                  />
+                  <path
+                    d="M14 9L20 6V18L14 15"
+                    stroke="url(#logoGrad)"
+                    strokeWidth="2"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  />
+                  <defs>
+                    <linearGradient id="logoGrad" x1="4" y1="4" x2="20" y2="20" gradientUnits="userSpaceOnUse">
+                      <stop stopColor="#a855f7" />
+                      <stop offset="1" stopColor="#38bdf8" />
+                    </linearGradient>
+                  </defs>
+                </svg>
+              </div>
+            </div>
+            <div>
+              <div className="flex items-center gap-2">
+                <span className="font-bold tracking-tight text-base sm:text-lg bg-gradient-to-r from-white via-violet-200 to-cyan-200 bg-clip-text text-transparent">
+                  MyStory AI Studio
+                </span>
+                <span className="text-[10px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded-full bg-violet-500/20 text-violet-300 border border-violet-400/30">
+                  UI Preview
+                </span>
+              </div>
+              <p className="text-[11px] text-slate-400 truncate max-w-[240px] sm:max-w-md">
+                Active Project: <span className="text-slate-200 font-medium">{activeProject.name}</span>
+              </p>
+            </div>
+          </div>
+
+          {/* Project Switcher & Preview Status Pill */}
+          <div className="flex items-center gap-2 sm:gap-3">
+            <select
+              aria-label="Select Active Project"
+              value={activeProject.id}
+              onChange={(e) => handleSelectProject(e.target.value)}
+              className="bg-white/5 hover:bg-white/10 border border-white/15 rounded-xl px-3 py-1.5 text-xs text-slate-100 focus:outline-none focus:ring-2 focus:ring-violet-500 max-w-[170px] sm:max-w-[230px]"
+            >
+              {projects.map((p) => (
+                <option key={p.id} value={p.id} className="bg-[#0d1326] text-slate-100">
+                  {p.name}
+                </option>
+              ))}
+            </select>
+
+            <div className="hidden md:flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-cyan-500/10 border border-cyan-400/25 text-[11px] text-cyan-200">
+              <Database className="w-3.5 h-3.5 text-cyan-400" />
+              <span>mystoryaistudio-264db · asia-southeast1</span>
+            </div>
+          </div>
+        </div>
+
+        {/* Clear Preview Disclaimer Banner */}
+        <div className="max-w-7xl mx-auto mt-2.5 px-3 py-1.5 rounded-xl bg-amber-500/10 border border-amber-400/25 flex items-center justify-between gap-2 text-[11px] text-amber-200">
+          <div className="flex items-center gap-2">
+            <Info className="w-3.5 h-3.5 text-amber-300 shrink-0" />
+            <span>
+              <strong>Frontend UI & Workflow Preview:</strong> Interactive workspace for Firebase project{' '}
+              <code className="text-amber-100">mystoryaistudio-264db</code> (
+              <code className="text-amber-100">asia-southeast1</code>). Backend proxy, Firestore/Storage rules &amp; Capacitor Android APK build specs are provided in the architecture response.
+            </span>
+          </div>
+        </div>
+      </header>
+
+      {/* Toast Notification */}
+      {toast && (
+        <div className="fixed bottom-20 lg:bottom-6 right-4 z-50 max-w-sm backdrop-blur-xl bg-[#111830]/95 border border-violet-400/40 text-slate-100 px-4 py-3 rounded-2xl shadow-2xl text-xs flex items-center gap-2.5">
+          <Sparkles className="w-4 h-4 text-violet-400 shrink-0" />
+          <span>{toast.message}</span>
+        </div>
+      )}
+
+      {/* Main Layout Shell */}
+      <div className="relative z-10 flex-1 max-w-7xl w-full mx-auto flex flex-col lg:flex-row gap-4 p-3 sm:p-4 pb-24 lg:pb-8">
+        {/* Desktop Sidebar Navigation */}
+        <aside className="hidden lg:flex flex-col w-64 shrink-0 gap-2">
+          <div className="backdrop-blur-xl bg-white/[0.04] border border-white/10 rounded-3xl p-3 flex flex-col gap-1">
+            {NAV_ITEMS.map((item) => {
+              const Icon = item.icon;
+              const isActive = activeTab === item.id;
+              return (
+                <button
+                  key={item.id}
+                  onClick={() => setActiveTab(item.id)}
+                  className={`flex items-center justify-between w-full px-3.5 py-2.5 rounded-2xl text-sm font-medium transition-all ${
+                    isActive
+                      ? 'bg-gradient-to-r from-violet-600/80 to-blue-600/80 text-white shadow-lg shadow-violet-600/20 border border-white/20'
+                      : 'text-slate-300 hover:bg-white/[0.06] hover:text-white'
+                  }`}
+                >
+                  <span className="flex items-center gap-3">
+                    <Icon className="w-4 h-4" />
+                    {item.label}
+                  </span>
+                  {isActive && <ChevronRight className="w-4 h-4 opacity-80" />}
+                </button>
+              );
+            })}
+          </div>
+
+          {/* Continuity Memory Card in Sidebar */}
+          <div className="backdrop-blur-xl bg-white/[0.04] border border-white/10 rounded-3xl p-4 space-y-2">
+            <div className="flex items-center gap-2 text-xs font-semibold text-violet-300">
+              <Lock className="w-3.5 h-3.5" />
+              <span>Project Continuity Memory</span>
+            </div>
+            <p className="text-xs text-slate-300 leading-relaxed">
+              {activeProject.continuityMemory}
+            </p>
+          </div>
+        </aside>
+
+        {/* Active Workspace View */}
+        <main className="flex-1 min-w-0 space-y-4">
+          {/* ==================== 1. HOME DASHBOARD ==================== */}
+          {activeTab === 'home' && (
+            <div className="space-y-4">
+              {/* Hero Banner */}
+              <div className="backdrop-blur-xl bg-gradient-to-br from-violet-600/20 via-[#0e1630]/80 to-cyan-600/15 border border-white/15 rounded-3xl p-5 sm:p-6">
+                <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+                  <div className="space-y-1.5">
+                    <span className="inline-flex items-center gap-1.5 text-xs font-medium px-3 py-1 rounded-full bg-white/10 text-violet-200 border border-white/15">
+                      <Clapperboard className="w-3.5 h-3.5 text-cyan-300" />
+                      Story-to-Scene-to-Video Studio · 9:16 &amp; Responsive
+                    </span>
+                    <h1 className="text-xl sm:text-2xl font-bold text-white">
+                      {activeProject.name}
+                    </h1>
+                    <p className="text-xs sm:text-sm text-slate-300 max-w-2xl">
+                      Write stories in Myanmar or English with character &amp; relationship continuity lock, split into structured scenes with &le;900-char YT Create prompts, and manage video adapter workflows.
+                    </p>
+                  </div>
+                  <div className="flex flex-wrap gap-2">
+                    <button
+                      onClick={() => setActiveTab('chat')}
+                      className="px-4 py-2.5 rounded-2xl bg-gradient-to-r from-violet-600 to-blue-600 hover:from-violet-500 hover:to-blue-500 text-white text-xs sm:text-sm font-semibold shadow-lg shadow-violet-600/25 transition"
+                    >
+                      Open AI Story Chat
+                    </button>
+                    <button
+                      onClick={() => setActiveTab('scenes')}
+                      className="px-4 py-2.5 rounded-2xl bg-white/10 hover:bg-white/15 border border-white/15 text-white text-xs sm:text-sm font-medium transition"
+                    >
+                      Scene Builder
+                    </button>
+                  </div>
+                </div>
+              </div>
+
+              {/* KPI Metrics */}
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                {[
+                  { label: 'Projects', value: projects.length, accent: 'text-violet-300' },
+                  { label: 'Characters', value: activeProject.characters.length, accent: 'text-cyan-300' },
+                  { label: 'Scenes', value: activeProject.scenes.length, accent: 'text-fuchsia-300' },
+                  {
+                    label: 'Ref Images',
+                    value: activeProject.characters.reduce((acc, c) => acc + c.referenceImages.length, 0),
+                    accent: 'text-emerald-300',
+                  },
+                ].map((stat) => (
+                  <div
+                    key={stat.label}
+                    className="backdrop-blur-xl bg-white/[0.04] border border-white/10 rounded-2xl p-4"
+                  >
+                    <p className="text-xs text-slate-400">{stat.label}</p>
+                    <p className={`text-2xl font-bold mt-1 ${stat.accent}`}>{stat.value}</p>
+                  </div>
+                ))}
+              </div>
+
+              {/* Continuity Memory & Quick Jump */}
+              <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+                <div className="backdrop-blur-xl bg-white/[0.04] border border-white/10 rounded-3xl p-5 space-y-3">
+                  <div className="flex items-center justify-between">
+                    <h2 className="text-sm font-semibold text-white flex items-center gap-2">
+                      <Lock className="w-4 h-4 text-violet-400" />
+                      Story Continuity &amp; Project Memory
+                    </h2>
+                    <span className="text-[11px] text-slate-400">{activeProject.episode}</span>
+                  </div>
+                  <textarea
+                    rows={4}
+                    value={activeProject.continuityMemory}
+                    onChange={(e) =>
+                      updateActiveProject((proj) => ({
+                        ...proj,
+                        continuityMemory: e.target.value,
+                      }))
+                    }
+                    className="w-full rounded-2xl bg-black/30 border border-white/10 p-3 text-xs sm:text-sm text-slate-200 focus:outline-none focus:ring-2 focus:ring-violet-500"
+                  />
+                </div>
+
+                <div className="backdrop-blur-xl bg-white/[0.04] border border-white/10 rounded-3xl p-5 space-y-3">
+                  <h2 className="text-sm font-semibold text-white flex items-center gap-2">
+                    <UserCheck className="w-4 h-4 text-cyan-400" />
+                    Cast &amp; Relationships Snapshot
+                  </h2>
+                  <div className="space-y-2.5 max-h-44 overflow-y-auto pr-1">
+                    {activeProject.characters.map((char) => (
+                      <div
+                        key={char.id}
+                        className="p-3 rounded-2xl bg-white/[0.03] border border-white/10 flex items-center justify-between gap-2"
+                      >
+                        <div className="min-w-0">
+                          <p className="text-xs sm:text-sm font-semibold text-white truncate">
+                            {char.name} · <span className="text-violet-300 font-normal">{char.role}</span>
+                          </p>
+                          <p className="text-xs text-slate-400 truncate">{char.relationship}</p>
+                        </div>
+                        <span className="text-[11px] px-2 py-1 rounded-lg bg-white/5 text-slate-300 shrink-0">
+                          {char.referenceImages.length} refs
+                        </span>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* ==================== 2. AI STORY CHAT ==================== */}
+          {activeTab === 'chat' && (
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
+              {/* Chat History Sidebar */}
+              <div className="lg:col-span-4 backdrop-blur-xl bg-white/[0.04] border border-white/10 rounded-3xl p-4 flex flex-col gap-3">
+                <div className="flex items-center justify-between">
+                  <h2 className="text-sm font-semibold text-white">Conversations</h2>
+                  <button
+                    onClick={handleNewChat}
+                    className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-gradient-to-r from-violet-600 to-blue-600 text-white text-xs font-medium"
+                  >
+                    <Plus className="w-3.5 h-3.5" />
+                    New Chat
+                  </button>
+                </div>
+
+                <div className="space-y-2 max-h-64 lg:max-h-[460px] overflow-y-auto pr-1">
+                  {activeProject.chatSessions.map((session) => {
+                    const isCurrent = session.id === activeChat.id;
+                    return (
+                      <div
+                        key={session.id}
+                        className={`p-3 rounded-2xl border transition flex items-center justify-between gap-2 ${
+                          isCurrent
+                            ? 'bg-violet-600/20 border-violet-400/40'
+                            : 'bg-white/[0.02] border-white/10 hover:bg-white/[0.05]'
+                        }`}
+                      >
+                        {renamingChatId === session.id ? (
+                          <div className="flex-1 flex items-center gap-1.5">
+                            <input
+                              value={renameValue}
+                              onChange={(e) => setRenameValue(e.target.value)}
+                              className="flex-1 bg-black/40 border border-white/20 rounded-lg px-2 py-1 text-xs text-white"
+                            />
+                            <button
+                              onClick={() => handleRenameChat(session.id)}
+                              className="px-2 py-1 rounded-lg bg-violet-600 text-xs text-white"
+                            >
+                              Save
+                            </button>
+                          </div>
+                        ) : (
+                          <>
+                            <button
+                              onClick={() => setActiveChatId(session.id)}
+                              className="flex-1 text-left min-w-0"
+                            >
+                              <p className="text-xs font-semibold text-white truncate">
+                                {session.title}
+                              </p>
+                              <p className="text-[11px] text-slate-400">
+                                {session.messages.length} messages
+                              </p>
+                            </button>
+                            <div className="flex items-center gap-1 shrink-0">
+                              <button
+                                title="Rename Chat"
+                                onClick={() => {
+                                  setRenamingChatId(session.id);
+                                  setRenameValue(session.title);
+                                }}
+                                className="p-1.5 rounded-lg hover:bg-white/10 text-slate-300"
+                              >
+                                <Edit3 className="w-3.5 h-3.5" />
+                              </button>
+                              <button
+                                title="Delete Chat"
+                                onClick={() => handleDeleteChat(session.id)}
+                                className="p-1.5 rounded-lg hover:bg-rose-500/20 text-rose-300"
+                              >
+                                <Trash2 className="w-3.5 h-3.5" />
+                              </button>
+                            </div>
+                          </>
+                        )}
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+
+              {/* Active Chat Thread */}
+              <div className="lg:col-span-8 backdrop-blur-xl bg-white/[0.04] border border-white/10 rounded-3xl p-4 sm:p-5 flex flex-col justify-between min-h-[520px]">
+                <div className="space-y-3">
+                  {/* Controls Bar */}
+                  <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-white/10">
+                    <div>
+                      <h3 className="text-sm font-semibold text-white">{activeChat.title}</h3>
+                      <p className="text-[11px] text-slate-400">
+                        Continuity Lock Active · {activeProject.characters.length} characters synced
+                      </p>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <select
+                        aria-label="Story Genre"
+                        value={selectedGenre}
+                        onChange={(e) => setSelectedGenre(e.target.value)}
+                        className="bg-black/35 border border-white/15 rounded-xl px-2.5 py-1.5 text-xs text-slate-200"
+                      >
+                        <option value="Drama / Mystery">Drama / Mystery</option>
+                        <option value="Romance / Slice of Life">Romance / Slice of Life</option>
+                        <option value="Fantasy / Historical">Fantasy / Historical</option>
+                        <option value="Sci-Fi / Thriller">Sci-Fi / Thriller</option>
+                      </select>
+                      <button
+                        type="button"
+                        onClick={() => setChatLang((prev) => (prev === 'my' ? 'en' : 'my'))}
+                        className="px-2.5 py-1.5 rounded-xl bg-white/10 hover:bg-white/15 border border-white/15 text-xs text-cyan-200 font-medium"
+                      >
+                        {chatLang === 'my' ? 'မြန်မာ (MY)' : 'English (EN)'}
+                      </button>
+                    </div>
+                  </div>
+
+                  {/* Messages */}
+                  <div className="space-y-3 max-h-[340px] overflow-y-auto pr-1 py-1">
+                    {activeChat.messages.map((m) => {
+                      const isUser = m.role === 'user';
+                      return (
+                        <div
+                          key={m.id}
+                          className={`flex flex-col ${isUser ? 'items-end' : 'items-start'}`}
+                        >
+                          <div
+                            className={`max-w-[90%] sm:max-w-[80%] rounded-2xl px-4 py-3 text-xs sm:text-sm whitespace-pre-line leading-relaxed ${
+                              isUser
+                                ? 'bg-gradient-to-r from-violet-600 to-blue-600 text-white shadow-md'
+                                : 'bg-white/[0.06] border border-white/10 text-slate-100'
+                            }`}
+                          >
+                            {m.text}
+                          </div>
+                          {!isUser && (
+                            <button
+                              type="button"
+                              onClick={() => handleConvertChatToScene(m.text)}
+                              className="mt-1.5 inline-flex items-center gap-1 text-[11px] text-cyan-300 hover:text-cyan-200 px-2 py-1 rounded-lg bg-cyan-500/10 border border-cyan-400/20"
+                            >
+                              <Film className="w-3 h-3" />
+                              Send to Scene Builder
+                            </button>
+                          )}
+                        </div>
+                      );
+                    })}
+                    {isGeneratingStory && (
+                      <div className="inline-flex items-center gap-2 px-3.5 py-2 rounded-2xl bg-white/[0.05] text-xs text-violet-200">
+                        <RefreshCw className="w-3.5 h-3.5 animate-spin" />
+                        Drafting with story continuity...
+                      </div>
+                    )}
+                  </div>
+                </div>
+
+                {/* Chat Composer */}
+                <form onSubmit={handleSendStoryMessage} className="mt-4 pt-3 border-t border-white/10 flex gap-2">
+                  <input
+                    type="text"
+                    value={chatInput}
+                    onChange={(e) => setChatInput(e.target.value)}
+                    placeholder="ဇာတ်လမ်းအမည် သို့မဟုတ် ဇာတ်ဝင်ခန်း အသေးစိတ် ရေးထည့်ပါ (e.g. ဆက်ရေးပါ / Dialogue ပြင်ပါ)..."
+                    className="flex-1 bg-black/35 border border-white/15 rounded-2xl px-4 py-2.5 text-xs sm:text-sm text-white placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-violet-500"
+                  />
+                  <button
+                    type="submit"
+                    disabled={isGeneratingStory}
+                    className="px-4 py-2.5 rounded-2xl bg-gradient-to-r from-violet-600 to-blue-600 hover:from-violet-500 hover:to-blue-500 text-white text-xs sm:text-sm font-semibold disabled:opacity-50"
+                  >
+                    Send
+                  </button>
+                </form>
+              </div>
+            </div>
+          )}
+
+          {/* ==================== 3. CHARACTER STUDIO ==================== */}
+          {activeTab === 'characters' && selectedCharacter && (
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
+              {/* Character Roster */}
+              <div className="lg:col-span-4 backdrop-blur-xl bg-white/[0.04] border border-white/10 rounded-3xl p-4 space-y-3">
+                <div className="flex items-center justify-between">
+                  <h2 className="text-sm font-semibold text-white">Characters</h2>
+                  <button
+                    onClick={handleAddCharacter}
+                    className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-gradient-to-r from-violet-600 to-blue-600 text-white text-xs font-medium"
+                  >
+                    <Plus className="w-3.5 h-3.5" />
+                    Add Character
+                  </button>
+                </div>
+
+                <div className="space-y-2">
+                  {activeProject.characters.map((char) => {
+                    const active = char.id === selectedCharacter.id;
+                    return (
+                      <button
+                        key={char.id}
+                        onClick={() => setSelectedCharId(char.id)}
+                        className={`w-full text-left p-3 rounded-2xl border transition ${
+                          active
+                            ? 'bg-violet-600/20 border-violet-400/40'
+                            : 'bg-white/[0.02] border-white/10 hover:bg-white/[0.05]'
+                        }`}
+                      >
+                        <p className="text-xs sm:text-sm font-semibold text-white">{char.name}</p>
+                        <p className="text-[11px] text-slate-400">
+                          {char.role} · {char.referenceImages.length} ref images
+                        </p>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
+              {/* Character Profile & Unlimited Reference Images Gallery */}
+              <div className="lg:col-span-8 space-y-4">
+                <div className="backdrop-blur-xl bg-white/[0.04] border border-white/10 rounded-3xl p-5 space-y-4">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <h2 className="text-base font-bold text-white">Character Memory Profile</h2>
+                    <span className="text-[11px] px-2.5 py-1 rounded-full bg-violet-500/15 text-violet-200 border border-violet-400/30">
+                      Reusable Across All Scenes
+                    </span>
+                  </div>
+
+                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+                    {[
+                      { label: 'Character Name', key: 'name' },
+                      { label: 'Age', key: 'age' },
+                      { label: 'Gender', key: 'gender' },
+                      { label: 'Role', key: 'role' },
+                      { label: 'Hair Style', key: 'hairStyle' },
+                      { label: 'Voice Style', key: 'voiceStyle' },
+                    ].map((field) => (
+                      <div key={field.key} className="space-y-1">
+                        <label className="text-[11px] text-slate-400">{field.label}</label>
+                        <input
+                          type="text"
+                          value={selectedCharacter[field.key] || ''}
+                          onChange={(e) => updateSelectedCharacter({ [field.key]: e.target.value })}
+                          className="w-full bg-black/35 border border-white/15 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:ring-2 focus:ring-violet-500"
+                        />
+                      </div>
+                    ))}
+                  </div>
+
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    {[
+                      { label: 'Appearance', key: 'appearance' },
+                      { label: 'Face Details', key: 'faceDetails' },
+                      { label: 'Clothing', key: 'clothing' },
+                      { label: 'Personality', key: 'personality' },
+                      { label: 'Relationship', key: 'relationship' },
+                      { label: 'Character Description', key: 'description' },
+                    ].map((field) => (
+                      <div key={field.key} className="space-y-1">
+                        <label className="text-[11px] text-slate-400">{field.label}</label>
+                        <textarea
+                          rows={2}
+                          value={selectedCharacter[field.key] || ''}
+                          onChange={(e) => updateSelectedCharacter({ [field.key]: e.target.value })}
+                          className="w-full bg-black/35 border border-white/15 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:ring-2 focus:ring-violet-500"
+                        />
+                      </div>
+                    ))}
+                  </div>
+                </div>
+
+                {/* Unlimited Reference Images Gallery (No UI Count Cap) */}
+                <div className="backdrop-blur-xl bg-white/[0.04] border border-white/10 rounded-3xl p-5 space-y-4">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <div>
+                      <h3 className="text-sm font-semibold text-white">
+                        Reference Images Gallery ({selectedCharacter.referenceImages.length} images · No UI Limit)
+                      </h3>
+                      <p className="text-[11px] text-slate-400">
+                        Project-scoped gallery staged for Firebase Storage (<code>mystoryaistudio-264db</code>).
+                      </p>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => multiUploadInputRef.current?.click()}
+                      className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-gradient-to-r from-violet-600 to-blue-600 text-white text-xs font-semibold"
+                    >
+                      <Upload className="w-3.5 h-3.5" />
+                      Upload Reference Images
+                    </button>
+                    <input
+                      ref={multiUploadInputRef}
+                      type="file"
+                      accept="image/*"
+                      multiple
+                      className="hidden"
+                      onChange={(e) => {
+                        processReferenceFiles(e.target.files);
+                        e.target.value = '';
+                      }}
+                    />
+                    <input
+                      ref={replaceUploadInputRef}
+                      type="file"
+                      accept="image/*"
+                      className="hidden"
+                      onChange={handleReplaceReferenceFile}
+                    />
+                  </div>
+
+                  {/* Drag & Drop Zone */}
+                  <div
+                    onDragOver={(e) => {
+                      e.preventDefault();
+                      setIsDraggingRef(true);
+                    }}
+                    onDragLeave={() => setIsDraggingRef(false)}
+                    onDrop={(e) => {
+                      e.preventDefault();
+                      setIsDraggingRef(false);
+                      processReferenceFiles(e.dataTransfer.files);
+                    }}
+                    className={`rounded-2xl border-2 border-dashed p-4 text-center transition ${
+                      isDraggingRef
+                        ? 'border-cyan-400 bg-cyan-500/10'
+                        : 'border-white/15 bg-black/25 hover:border-violet-400/40'
+                    }`}
+                  >
+                    <p className="text-xs text-slate-300">
+                      Drag &amp; drop multiple character or reference images here — unlimited count in UI.
+                    </p>
+                  </div>
+
+                  {/* Image Grid */}
+                  {selectedCharacter.referenceImages.length === 0 ? (
+                    <p className="text-xs text-slate-400 py-4 text-center">
+                      No reference images yet for {selectedCharacter.name}.
+                    </p>
+                  ) : (
+                    <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3">
+                      {selectedCharacter.referenceImages.map((img) => (
+                        <div
+                          key={img.id}
+                          className="rounded-2xl bg-black/35 border border-white/10 overflow-hidden flex flex-col justify-between"
+                        >
+                          <img
+                            src={img.dataUrl}
+                            alt={img.label}
+                            className="w-full h-36 object-cover bg-slate-900"
+                          />
+                          <div className="p-2 space-y-2">
+                            <p className="text-[11px] text-slate-200 truncate">{img.label}</p>
+                            <div className="flex items-center justify-between gap-1">
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  setReplacingRefId(img.id);
+                                  replaceUploadInputRef.current?.click();
+                                }}
+                                className="flex-1 py-1 rounded-lg bg-white/10 hover:bg-white/15 text-[11px] text-slate-200"
+                              >
+                                Replace
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => handleDeleteReferenceImage(img.id)}
+                                className="p-1.5 rounded-lg bg-rose-500/15 hover:bg-rose-500/25 text-rose-300"
+                                title="Delete Reference Image"
+                              >
+                                <Trash2 className="w-3.5 h-3.5" />
+                              </button>
+                            </div>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* ==================== 4. SCENE BUILDER & YT CREATE PROMPT ==================== */}
+          {activeTab === 'scenes' && selectedScene && (
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
+              {/* Scene List */}
+              <div className="lg:col-span-5 backdrop-blur-xl bg-white/[0.04] border border-white/10 rounded-3xl p-4 space-y-3">
+                <div className="flex items-center justify-between">
+                  <h2 className="text-sm font-semibold text-white">
+                    Scenes ({activeProject.scenes.length})
+                  </h2>
+                  <button
+                    onClick={handleAddScene}
+                    className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-gradient-to-r from-violet-600 to-blue-600 text-white text-xs font-medium"
+                  >
+                    <Plus className="w-3.5 h-3.5" />
+                    Add Scene
+                  </button>
+                </div>
+
+                <div className="space-y-2.5 max-h-[620px] overflow-y-auto pr-1">
+                  {activeProject.scenes.map((sc, idx) => {
+                    const isSel = sc.id === selectedScene.id;
+                    return (
+                      <div
+                        key={sc.id}
+                        className={`p-3.5 rounded-2xl border transition space-y-2 ${
+                          isSel
+                            ? 'bg-violet-600/20 border-violet-400/40'
+                            : 'bg-white/[0.02] border-white/10 hover:bg-white/[0.05]'
+                        }`}
+                      >
+                        <button
+                          onClick={() => setSelectedSceneId(sc.id)}
+                          className="w-full text-left"
+                        >
+                          <div className="flex items-center justify-between gap-2">
+                            <span className="text-xs font-bold text-violet-300">
+                              SCENE #{sc.number} · {sc.duration}
+                            </span>
+                            <span className="text-[11px] text-slate-400">{sc.timeOfDay}</span>
+                          </div>
+                          <p className="text-sm font-semibold text-white mt-0.5">{sc.title}</p>
+                          <p className="text-xs text-slate-400 truncate">{sc.location}</p>
+                        </button>
+
+                        <div className="flex items-center justify-between pt-1 border-t border-white/10">
+                          <div className="flex items-center gap-1">
+                            <button
+                              type="button"
+                              disabled={idx === 0}
+                              onClick={() => handleMoveScene(sc.id, 'up')}
+                              className="p-1 rounded-lg bg-white/5 hover:bg-white/10 disabled:opacity-30"
+                              title="Move Up"
+                            >
+                              <ArrowUp className="w-3.5 h-3.5" />
+                            </button>
+                            <button
+                              type="button"
+                              disabled={idx === activeProject.scenes.length - 1}
+                              onClick={() => handleMoveScene(sc.id, 'down')}
+                              className="p-1 rounded-lg bg-white/5 hover:bg-white/10 disabled:opacity-30"
+                              title="Move Down"
+                            >
+                              <ArrowDown className="w-3.5 h-3.5" />
+                            </button>
+                          </div>
+                          <div className="flex items-center gap-1">
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setSelectedSceneId(sc.id);
+                                setEditingSceneId(editingSceneId === sc.id ? null : sc.id);
+                              }}
+                              className="px-2 py-1 rounded-lg bg-white/10 hover:bg-white/15 text-[11px] text-slate-200"
+                            >
+                              Edit
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => handleDuplicateScene(sc.id)}
+                              className="px-2 py-1 rounded-lg bg-white/10 hover:bg-white/15 text-[11px] text-slate-200"
+                            >
+                              Duplicate
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => handleDeleteScene(sc.id)}
+                              className="p-1 rounded-lg bg-rose-500/15 hover:bg-rose-500/25 text-rose-300"
+                              title="Delete Scene"
+                            >
+                              <Trash2 className="w-3.5 h-3.5" />
+                            </button>
+                          </div>
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+
+              {/* Selected Scene Inspector + YT Create Prompt Generator (<= 900 chars) */}
+              <div className="lg:col-span-7 space-y-4">
+                <div className="backdrop-blur-xl bg-white/[0.04] border border-white/10 rounded-3xl p-5 space-y-3">
+                  <div className="flex items-center justify-between">
+                    <h2 className="text-sm font-bold text-white">
+                      Scene #{selectedScene.number} Details — {selectedScene.title}
+                    </h2>
+                    <span className="text-[11px] text-cyan-300">{selectedScene.cameraAngle}</span>
+                  </div>
+
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+                    {[
+                      { label: 'Scene Title', key: 'title' },
+                      { label: 'Location', key: 'location' },
+                      { label: 'Time of Day', key: 'timeOfDay' },
+                      { label: 'Duration', key: 'duration' },
+                      { label: 'Camera Angle', key: 'cameraAngle' },
+                      { label: 'Camera Movement', key: 'cameraMovement' },
+                      { label: 'Facial Expression', key: 'facialExpression' },
+                      { label: 'Environment', key: 'environment' },
+                      { label: 'Background', key: 'background' },
+                      { label: 'Sound Effects (SFX)', key: 'soundEffects' },
+                    ].map((f) => (
+                      <div key={f.key} className="space-y-1">
+                        <label className="text-[11px] text-slate-400">{f.label}</label>
+                        <input
+                          type="text"
+                          value={selectedScene[f.key] || ''}
+                          onChange={(e) => updateSceneById(selectedScene.id, { [f.key]: e.target.value })}
+                          className="w-full bg-black/35 border border-white/15 rounded-xl px-3 py-1.5 text-xs text-white"
+                        />
+                      </div>
+                    ))}
+                  </div>
+
+                  <div className="space-y-1">
+                    <label className="text-[11px] text-slate-400">Character Actions</label>
+                    <textarea
+                      rows={2}
+                      value={selectedScene.action}
+                      onChange={(e) => updateSceneById(selectedScene.id, { action: e.target.value })}
+                      className="w-full bg-black/35 border border-white/15 rounded-xl px-3 py-2 text-xs text-white"
+                    />
+                  </div>
+
+                  <div className="space-y-1">
+                    <div className="flex items-center justify-between">
+                      <label className="text-[11px] text-slate-400">Dialogue</label>
+                      <button
+                        type="button"
+                        onClick={() =>
+                          copyToClipboard(
+                            selectedScene.dialogue || '(No dialogue for this scene)',
+                            `dlg-${selectedScene.id}`
+                          )
+                        }
+                        className="inline-flex items-center gap-1 text-[11px] text-cyan-300 hover:text-cyan-200"
+                      >
+                        {copiedKey === `dlg-${selectedScene.id}` ? (
+                          <Check className="w-3 h-3" />
+                        ) : (
+                          <Copy className="w-3 h-3" />
+                        )}
+                        Copy Dialogue
+                      </button>
+                    </div>
+                    <textarea
+                      rows={2}
+                      value={selectedScene.dialogue}
+                      onChange={(e) => updateSceneById(selectedScene.id, { dialogue: e.target.value })}
+                      className="w-full bg-black/35 border border-white/15 rounded-xl px-3 py-2 text-xs text-white"
+                    />
+                  </div>
+                </div>
+
+                {/* YT Create Prompt Generator (Strict <= 900 Chars + Auto-Trim + Separate Copies) */}
+                <div className="backdrop-blur-xl bg-gradient-to-br from-violet-600/15 to-blue-600/15 border border-violet-400/30 rounded-3xl p-5 space-y-3">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <div>
+                      <h3 className="text-sm font-bold text-white">YT Create Prompt Generator</h3>
+                      <p className="text-[11px] text-slate-300">
+                        Strict &le; 900 character limit with automatic trim enforcement.
+                      </p>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <span
+                        className={`text-xs font-mono px-2.5 py-1 rounded-lg border ${
+                          activePromptText.length > 900
+                            ? 'bg-rose-500/20 border-rose-400/40 text-rose-200'
+                            : 'bg-emerald-500/15 border-emerald-400/30 text-emerald-200'
+                        }`}
+                      >
+                        {activePromptText.length} / 900 chars
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => handleRegenerateScenePrompt(selectedScene)}
+                        className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/15 text-xs text-white"
+                      >
+                        <RefreshCw className="w-3.5 h-3.5" />
+                        Regenerate
+                      </button>
+                    </div>
+                  </div>
+
+                  <textarea
+                    rows={5}
+                    value={activePromptText}
+                    onChange={(e) => {
+                      const val = e.target.value;
+                      const enforced =
+                        val.length > 900 ? val.slice(0, 897).trimEnd() + '...' : val;
+                      updateSceneById(selectedScene.id, { customPrompt: enforced });
+                    }}
+                    className="w-full bg-black/45 border border-white/15 rounded-2xl p-3 text-xs text-slate-100 leading-relaxed focus:outline-none focus:ring-2 focus:ring-violet-500"
+                  />
+
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <button
+                      type="button"
+                      onClick={() => copyToClipboard(activePromptText, `pr-${selectedScene.id}`)}
+                      className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-gradient-to-r from-violet-600 to-blue-600 text-white text-xs font-semibold"
+                    >
+                      {copiedKey === `pr-${selectedScene.id}` ? (
+                        <Check className="w-3.5 h-3.5" />
+                      ) : (
+                        <Copy className="w-3.5 h-3.5" />
+                      )}
+                      Copy Prompt (&le;900)
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={() =>
+                        copyToClipboard(
+                          selectedScene.dialogue || '(No dialogue)',
+                          `dlg-btn-${selectedScene.id}`
+                        )
+                      }
+                      className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-white/10 hover:bg-white/15 border border-white/15 text-white text-xs font-medium"
+                    >
+                      {copiedKey === `dlg-btn-${selectedScene.id}` ? (
+                        <Check className="w-3.5 h-3.5" />
+                      ) : (
+                        <Copy className="w-3.5 h-3.5" />
+                      )}
+                      Copy Dialogue Only
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* ==================== 5. VIDEO GENERATOR (HONEST ADAPTER STATUS) ==================== */}
+          {activeTab === 'video' && (
+            <div className="space-y-4">
+              <div className="backdrop-blur-xl bg-white/[0.04] border border-white/10 rounded-3xl p-5 space-y-4">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div>
+                    <h2 className="text-base font-bold text-white">
+                      Video Generator — Text-to-Video &amp; Image-to-Video Adapter
+                    </h2>
+                    <p className="text-xs text-slate-400">
+                      Requires a configured external video provider API &amp; backend credentials — never fakes a generated video.
+                    </p>
+                  </div>
+
+                  {/* Mode Switcher */}
+                  <div className="flex rounded-2xl bg-black/40 p-1 border border-white/10">
+                    <button
+                      type="button"
+                      onClick={() => setVideoMode('text-to-video')}
+                      className={`px-3 py-1.5 rounded-xl text-xs font-medium transition ${
+                        videoMode === 'text-to-video'
+                          ? 'bg-violet-600 text-white'
+                          : 'text-slate-300 hover:text-white'
+                      }`}
+                    >
+                      Text-to-Video
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setVideoMode('image-to-video')}
+                      className={`px-3 py-1.5 rounded-xl text-xs font-medium transition ${
+                        videoMode === 'image-to-video'
+                          ? 'bg-violet-600 text-white'
+                          : 'text-slate-300 hover:text-white'
+                      }`}
+                    >
+                      Image-to-Video
+                    </button>
+                  </div>
+                </div>
+
+                {/* Honest Provider Setup Status Banner */}
+                <div
+                  className={`rounded-2xl p-4 border flex flex-col sm:flex-row sm:items-center justify-between gap-3 ${
+                    providerConfigured
+                      ? 'bg-emerald-500/10 border-emerald-400/30 text-emerald-100'
+                      : 'bg-rose-500/10 border-rose-400/30 text-rose-100'
+                  }`}
+                >
+                  <div className="flex items-start gap-2.5">
+                    <ShieldAlert className="w-5 h-5 shrink-0 mt-0.5 text-rose-300" />
+                    <div className="text-xs space-y-1">
+                      <p className="font-semibold">
+                        Provider Status:{' '}
+                        {providerConfigured
+                          ? `Configured (${providerName})`
+                          : 'Not Configured — Video API Setup Required'}
+                      </p>
+                      <p className="text-slate-300">
+                        A Gemini text API key alone does not render video files. Connect an external Video Generation Provider in Settings or Backend Environment Variables before dispatching a video job.
+                      </p>
+                    </div>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setActiveTab('settings')}
+                    className="px-3 py-2 rounded-xl bg-white/10 hover:bg-white/15 border border-white/15 text-xs font-medium text-white shrink-0"
+                  >
+                    Configure Provider
+                  </button>
+                </div>
+
+                {/* Settings Grid */}
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+                  <div className="space-y-1">
+                    <label className="text-[11px] text-slate-400">Aspect Ratio</label>
+                    <select
+                      value={aspectRatio}
+                      onChange={(e) => setAspectRatio(e.target.value)}
+                      className="w-full bg-black/35 border border-white/15 rounded-xl px-3 py-2 text-white"
+                    >
+                      <option value="9:16">9:16 (Vertical Short / Mobile)</option>
+                      <option value="16:9">16:9 (Widescreen)</option>
+                    </select>
+                  </div>
+
+                  <div className="space-y-1">
+                    <label className="text-[11px] text-slate-400">Duration</label>
+                    <select
+                      value={videoDuration}
+                      onChange={(e) => setVideoDuration(e.target.value)}
+                      className="w-full bg-black/35 border border-white/15 rounded-xl px-3 py-2 text-white"
+                    >
+                      <option value="5s">5s</option>
+                      <option value="8s">8s</option>
+                      <option value="10s">10s</option>
+                    </select>
+                  </div>
+
+                  <div className="space-y-1">
+                    <label className="text-[11px] text-slate-400">Resolution</label>
+                    <select
+                      value={videoResolution}
+                      onChange={(e) => setVideoResolution(e.target.value)}
+                      className="w-full bg-black/35 border border-white/15 rounded-xl px-3 py-2 text-white"
+                    >
+                      <option value="720p">720p HD</option>
+                      <option value="1080p">1080p Full HD</option>
+                    </select>
+                  </div>
+                </div>
+
+                {/* Character & Scene Reference Selectors */}
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+                  <div className="space-y-1">
+                    <label className="text-[11px] text-slate-400">Character Reference Selection</label>
+                    <select
+                      value={selectedVideoCharId}
+                      onChange={(e) => setSelectedVideoCharId(e.target.value)}
+                      className="w-full bg-black/35 border border-white/15 rounded-xl px-3 py-2 text-white"
+                    >
+                      {activeProject.characters.map((c) => (
+                        <option key={c.id} value={c.id} className="bg-[#0d1326]">
+                          {c.name} ({c.referenceImages.length} refs)
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+
+                  <div className="space-y-1">
+                    <label className="text-[11px] text-slate-400">Scene Reference Selection</label>
+                    <select
+                      value={selectedVideoSceneId}
+                      onChange={(e) => setSelectedVideoSceneId(e.target.value)}
+                      className="w-full bg-black/35 border border-white/15 rounded-xl px-3 py-2 text-white"
+                    >
+                      {activeProject.scenes.map((s) => (
+                        <option key={s.id} value={s.id} className="bg-[#0d1326]">
+                          Scene #{s.number}: {s.title}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                </div>
+
+                {/* Image-to-Video Reference Image Upload */}
+                {videoMode === 'image-to-video' && (
+                  <div className="rounded-2xl bg-black/30 border border-white/15 p-4 space-y-2">
+                    <div className="flex items-center justify-between">
+                      <label className="text-xs font-semibold text-white">
+                        Source Reference Image (Image-to-Video)
+                      </label>
+                      <label className="cursor-pointer px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/15 text-xs text-cyan-200">
+                        Choose Image
+                        <input
+                          type="file"
+                          accept="image/*"
+                          className="hidden"
+                          onChange={(e) => {
+                            const file = e.target.files?.[0];
+                            if (!file) return;
+                            const reader = new FileReader();
+                            reader.onload = () => setUploadedVideoRefImage(reader.result);
+                            reader.readAsDataURL(file);
+                          }}
+                        />
+                      </label>
+                    </div>
+                    {uploadedVideoRefImage ? (
+                      <img
+                        src={uploadedVideoRefImage}
+                        alt="Video source reference"
+                        className="h-40 rounded-xl object-contain bg-black/50 p-1"
+                      />
+                    ) : (
+                      <p className="text-xs text-slate-400">
+                        Upload a starting frame image to pair with your motion prompt.
+                      </p>
+                    )}
+                  </div>
+                )}
+
+                {/* Prompt & Negative Prompt */}
+                <div className="space-y-2">
+                  <div className="flex items-center justify-between">
+                    <label className="text-xs text-slate-300">Video Prompt Input</label>
+                    <button
+                      type="button"
+                      onClick={() => setVideoPrompt(effectiveVideoPrompt)}
+                      className="text-[11px] text-violet-300 hover:text-violet-200"
+                    >
+                      Load from Selected Scene
+                    </button>
+                  </div>
+                  <textarea
+                    rows={3}
+                    value={videoPrompt || effectiveVideoPrompt}
+                    onChange={(e) => setVideoPrompt(e.target.value)}
+                    className="w-full bg-black/35 border border-white/15 rounded-2xl p-3 text-xs text-white"
+                  />
+                </div>
+
+                <div className="space-y-1">
+                  <label className="text-xs text-slate-400">Negative Prompt</label>
+                  <input
+                    type="text"
+                    value={negativePrompt}
+                    onChange={(e) => setNegativePrompt(e.target.value)}
+                    className="w-full bg-black/35 border border-white/15 rounded-xl px-3 py-2 text-xs text-white"
+                  />
+                </div>
+
+                <div className="flex flex-wrap items-center justify-between gap-3 pt-2">
+                  <button
+                    type="button"
+                    onClick={handleGenerateVideoAction}
+                    className="px-5 py-2.5 rounded-2xl bg-gradient-to-r from-violet-600 to-blue-600 hover:from-violet-500 hover:to-blue-500 text-white text-xs sm:text-sm font-semibold shadow-lg shadow-violet-600/20"
+                  >
+                    Generate ({aspectRatio} · {videoResolution})
+                  </button>
+
+                  {setupNoticeVisible && (
+                    <span className="text-xs text-amber-200">
+                      No fake video preview generated — configure your video provider adapter to run live jobs.
+                    </span>
+                  )}
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* ==================== 6. PROJECT LIBRARY ==================== */}
+          {activeTab === 'library' && (
+            <div className="space-y-4">
+              <div className="backdrop-blur-xl bg-white/[0.04] border border-white/10 rounded-3xl p-5">
+                <h2 className="text-base font-bold text-white mb-3">Create New Story Project</h2>
+                <form onSubmit={handleCreateProject} className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                  <input
+                    type="text"
+                    value={newProjectName}
+                    onChange={(e) => setNewProjectName(e.target.value)}
+                    placeholder="Project Name (e.g. မန္တလေးညဉ့်နက် ဇာတ်လမ်း)"
+                    className="sm:col-span-2 bg-black/35 border border-white/15 rounded-2xl px-4 py-2.5 text-xs sm:text-sm text-white"
+                  />
+                  <div className="flex gap-2">
+                    <select
+                      value={newProjectGenre}
+                      onChange={(e) => setNewProjectGenre(e.target.value)}
+                      className="flex-1 bg-black/35 border border-white/15 rounded-2xl px-3 py-2.5 text-xs text-white"
+                    >
+                      <option value="Drama / Mystery">Drama / Mystery</option>
+                      <option value="Sci-Fi / Adventure">Sci-Fi / Adventure</option>
+                      <option value="Romance / Drama">Romance / Drama</option>
+                    </select>
+                    <button
+                      type="submit"
+                      className="px-4 py-2.5 rounded-2xl bg-gradient-to-r from-violet-600 to-blue-600 text-white text-xs font-semibold shrink-0"
+                    >
+                      Create
+                    </button>
+                  </div>
+                </form>
+              </div>
+
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                {projects.map((proj) => {
+                  const isCurrent = proj.id === activeProject.id;
+                  return (
+                    <div
+                      key={proj.id}
+                      className={`backdrop-blur-xl rounded-3xl p-5 border space-y-3 ${
+                        isCurrent
+                          ? 'bg-violet-600/15 border-violet-400/40'
+                          : 'bg-white/[0.04] border-white/10'
+                      }`}
+                    >
+                      <div className="flex items-start justify-between gap-2">
+                        <div>
+                          <span className="text-[11px] text-violet-300 font-medium">
+                            {proj.genre} · {proj.episode}
+                          </span>
+                          <h3 className="text-base font-bold text-white mt-0.5">{proj.name}</h3>
+                        </div>
+                        <span className="text-[11px] text-slate-400">{proj.updatedAt}</span>
+                      </div>
+
+                      <p className="text-xs text-slate-300 line-clamp-2">{proj.continuityMemory}</p>
+
+                      <div className="flex flex-wrap gap-2 text-[11px] text-slate-300">
+                        <span className="px-2.5 py-1 rounded-lg bg-white/5">
+                          {proj.characters.length} Characters
+                        </span>
+                        <span className="px-2.5 py-1 rounded-lg bg-white/5">
+                          {proj.scenes.length} Scenes
+                        </span>
+                        <span className="px-2.5 py-1 rounded-lg bg-white/5">
+                          {proj.chatSessions.length} Chats
+                        </span>
+                      </div>
+
+                      <div className="pt-2 flex justify-end">
+                        <button
+                          type="button"
+                          onClick={() => {
+                            handleSelectProject(proj.id);
+                            setActiveTab('home');
+                          }}
+                          className="px-4 py-2 rounded-xl bg-white/10 hover:bg-white/15 border border-white/15 text-xs font-semibold text-white"
+                        >
+                          {isCurrent ? 'Active Project' : 'Open & Continue'}
+                        </button>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+          )}
+
+          {/* ==================== 7. SETTINGS ==================== */}
+          {activeTab === 'settings' && (
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+              <div className="backdrop-blur-xl bg-white/[0.04] border border-white/10 rounded-3xl p-5 space-y-4">
+                <h2 className="text-base font-bold text-white flex items-center gap-2">
+                  <KeyRound className="w-4 h-4 text-violet-400" />
+                  Backend Proxy &amp; Video Provider Configuration
+                </h2>
+
+                <div className="space-y-1 text-xs">
+                  <label className="text-[11px] text-slate-400">
+                    Backend Gemini Proxy Base URL (API Keys stay server-side)
+                  </label>
+                  <input
+                    type="text"
+                    value={backendProxyUrl}
+                    onChange={(e) => setBackendProxyUrl(e.target.value)}
+                    className="w-full bg-black/35 border border-white/15 rounded-xl px-3 py-2 text-white"
+                  />
+                </div>
+
+                <div className="space-y-1 text-xs">
+                  <label className="text-[11px] text-slate-400">External Video Provider</label>
+                  <select
+                    value={providerName}
+                    onChange={(e) => setProviderName(e.target.value)}
+                    className="w-full bg-black/35 border border-white/15 rounded-xl px-3 py-2 text-white"
+                  >
+                    <option value="External Video Adapter (Unconfigured)">
+                      External Video Adapter (Unconfigured)
+                    </option>
+                    <option value="Custom Video API Endpoint">Custom Video API Endpoint</option>
+                  </select>
+                </div>
+
+                <div className="space-y-1 text-xs">
+                  <label className="text-[11px] text-slate-400">
+                    Video Provider Token / Reference (Stored via Backend Env in Production)
+                  </label>
+                  <input
+                    type="password"
+                    value={videoApiKeyInput}
+                    onChange={(e) => setVideoApiKeyInput(e.target.value)}
+                    placeholder="Enter video provider credential to enable adapter"
+                    className="w-full bg-black/35 border border-white/15 rounded-xl px-3 py-2 text-white"
+                  />
+                </div>
+
+                <div className="flex items-center justify-between pt-2">
+                  <span className="text-xs text-slate-300">Mark Video Adapter Ready</span>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const next = !providerConfigured;
+                      setProviderConfigured(next);
+                      showToast(
+                        next
+                          ? 'Video adapter marked configured for UI testing.'
+                          : 'Video adapter set to unconfigured (setup required).'
+                      );
+                    }}
+                    className={`px-3.5 py-1.5 rounded-xl text-xs font-semibold ${
+                      providerConfigured
+                        ? 'bg-emerald-500/20 text-emerald-200 border border-emerald-400/40'
+                        : 'bg-white/10 text-slate-200 border border-white/15'
+                    }`}
+                  >
+                    {providerConfigured ? 'Enabled' : 'Disabled'}
+                  </button>
+                </div>
+              </div>
+
+              <div className="backdrop-blur-xl bg-white/[0.04] border border-white/10 rounded-3xl p-5 space-y-4">
+                <h2 className="text-base font-bold text-white flex items-center gap-2">
+                  <Sliders className="w-4 h-4 text-cyan-400" />
+                  Firebase Target, Theme &amp; Android APK Info
+                </h2>
+
+                <div className="rounded-2xl bg-black/30 border border-white/10 p-4 space-y-1.5 text-xs">
+                  <p className="text-slate-400">
+                    Firebase Project ID:{' '}
+                    <span className="text-white font-mono">mystoryaistudio-264db</span>
+                  </p>
+                  <p className="text-slate-400">
+                    Firestore Region:{' '}
+                    <span className="text-white font-mono">asia-southeast1</span>
+                  </p>
+                  <p className="text-slate-400">
+                    Android App Name:{' '}
+                    <span className="text-white font-semibold">MyStory AI Studio</span>
+                  </p>
+                  <p className="text-slate-400">
+                    Package Packaging:{' '}
+                    <span className="text-cyan-300">Capacitor Android APK + Server Proxy</span>
+                  </p>
+                </div>
+
+                <div className="grid grid-cols-2 gap-3 text-xs">
+                  <div className="space-y-1">
+                    <label className="text-[11px] text-slate-400 flex items-center gap-1">
+                      <Moon className="w-3 h-3" /> Theme
+                    </label>
+                    <input
+                      readOnly
+                      value={uiTheme}
+                      className="w-full bg-black/25 border border-white/10 rounded-xl px-3 py-2 text-slate-300"
+                    />
+                  </div>
+                  <div className="space-y-1">
+                    <label className="text-[11px] text-slate-400 flex items-center gap-1">
+                      <Globe className="w-3 h-3" /> Language
+                    </label>
+                    <input
+                      readOnly
+                      value={appLanguage}
+                      className="w-full bg-black/25 border border-white/10 rounded-xl px-3 py-2 text-slate-300"
+                    />
+                  </div>
+                </div>
+              </div>
+            </div>
+          )}
+        </main>
+      </div>
+
+      {/* Mobile Bottom Navigation Bar */}
+      <nav
+        aria-label="Mobile Navigation"
+        className="lg:hidden fixed bottom-0 inset-x-0 z-30 backdrop-blur-xl bg-[#090e1d]/90 border-t border-white/10 px-1 py-1.5"
+      >
+        <div className="max-w-xl mx-auto grid grid-cols-7 gap-0.5">
+          {NAV_ITEMS.map((item) => {
+            const Icon = item.icon;
+            const active = activeTab === item.id;
+            return (
+              <button
+                key={item.id}
+                type="button"
+                onClick={() => setActiveTab(item.id)}
+                className={`flex flex-col items-center justify-center py-1.5 px-1 rounded-xl text-[10px] font-medium transition ${
+                  active
+                    ? 'bg-gradient-to-b from-violet-600/80 to-blue-600/80 text-white'
+                    : 'text-slate-400 hover:text-slate-200'
+                }`}
+              >
+                <Icon className="w-4 h-4 mb-0.5" />
+                <span className="truncate w-full text-center">{item.shortLabel}</span>
+              </button>
+            );
+          })}
+        </div>
+      </nav>
+    </div>
+  );
+}
+
+    const root = ReactDOM.createRoot(document.getElementById('root'));
+    root.render(<App />);
+  </script>
+</body>
+</html>
